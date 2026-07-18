@@ -1,0 +1,142 @@
+{
+  "name": "wrangler-state-viewer",
+  "displayName": "Wrangler State Viewer",
+  "description": "Browse local Cloudflare Wrangler state, inspect KV and R2 objects, preview blobs, and open SQLite-backed state in VS Code.",
+  "version": "0.1.0",
+  "publisher": "NicholasGriffin",
+  "icon": "media/icon.png",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@10.28.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nicholasgriffintn/vscode-wrangler-state-viewer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nicholasgriffintn/vscode-wrangler-state-viewer/issues"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "cloudflare",
+    "wrangler",
+    "workers",
+    "miniflare",
+    "kv",
+    "r2",
+    "d1",
+    "durable objects",
+    "state",
+    "viewer"
+  ],
+  "activationEvents": [
+    "onView:wranglerStateViewer.explorer",
+    "onCommand:wranglerStateViewer.open",
+    "onCommand:wranglerStateViewer.refresh",
+    "onCommand:wranglerStateViewer.chooseFolder"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Wrangler state uses local SQLite and blob files that require a local filesystem."
+    },
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "wranglerStateViewer.open",
+        "title": "Open Wrangler State Viewer",
+        "category": "Wrangler State"
+      },
+      {
+        "command": "wranglerStateViewer.refresh",
+        "title": "Refresh Wrangler State",
+        "category": "Wrangler State",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "wranglerStateViewer.chooseFolder",
+        "title": "Open Wrangler State Folder…",
+        "category": "Wrangler State",
+        "icon": "$(folder-opened)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "wranglerStateViewer",
+          "title": "Wrangler State",
+          "icon": "media/wrangler-state.svg"
+        }
+      ]
+    },
+    "views": {
+      "wranglerStateViewer": [
+        {
+          "type": "webview",
+          "id": "wranglerStateViewer.explorer",
+          "name": "State Explorer",
+          "icon": "media/wrangler-state.svg"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "wranglerStateViewer.refresh",
+          "when": "view == wranglerStateViewer.explorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "wranglerStateViewer.chooseFolder",
+          "when": "view == wranglerStateViewer.explorer",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Wrangler State Viewer",
+      "properties": {
+        "wranglerStateViewer.maxPreviewBytes": {
+          "type": "integer",
+          "default": 1048576,
+          "minimum": 1024,
+          "maximum": 10485760,
+          "description": "Maximum uncompressed bytes loaded for a text, JSON, or hex preview.",
+          "scope": "window"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "fixture:wrangler": "node scripts/create-preview-fixture.mjs",
+    "vendor:sqljs": "node scripts/vendor-sqljs.mjs",
+    "vendor:sqljs:check": "node scripts/vendor-sqljs.mjs --check",
+    "test": "pnpm run compile && node --test test/*.test.mjs",
+    "package": "pnpm run vendor:sqljs && pnpm run compile",
+    "vsce:package": "pnpm run package && mkdir -p .tmp/release && vsce package --no-dependencies --out .tmp/release/wrangler-state-viewer.vsix",
+    "vsce:verify": "pnpm run compile && node scripts/verify-vsix.mjs .tmp/release/wrangler-state-viewer.vsix",
+    "audit:prod": "pnpm audit --prod",
+    "validate:local": "pnpm run vendor:sqljs:check && pnpm test && pnpm run audit:prod && pnpm run vsce:package && pnpm run vsce:verify",
+    "vscode:prepublish": "pnpm run package"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "@types/vscode": "^1.100.0",
+    "@vscode/vsce": "^3.9.2",
+    "sql.js": "^1.14.1",
+    "typescript": "^6.0.3"
+  }
+}

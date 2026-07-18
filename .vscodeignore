@@ -1,0 +1,13 @@
+node_modules/**
+src/**
+test/**
+scripts/**
+.tmp/**
+*.ts
+tsconfig.json
+pnpm-lock.yaml
+.git/**
+.gitignore
+IDEA.md
+.vscode/**
+.claude/**
